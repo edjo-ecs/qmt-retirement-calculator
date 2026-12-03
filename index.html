@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="See how saving through RetireReady NJ can grow by retirement.">
+<title>Quantum Retirement Calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a money tool shown to employees
+   IDEA a plan-provider statement projection: one big balance, the curve, the breakdown
+   PICTURE stacked growth curve by age: money you put in vs money the market added
+   COLOUR white ground, cobalt #1240e0 strip and growth, pale cobalt for deposits, green accent for gains
+   TYPE Space Grotesk headings and figures + Inter text
+   LAYOUT laptop: inputs left, result and curve right; phone: title, result, curve, inputs */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0d14,#eef1ff);--mute:light-dark(#4a5068,#a9b0cc);--line:light-dark(#d9def0,#262c45);--zone:light-dark(#eef2ff,#121933);--co:light-dark(#1240e0,#5b80ff);--co2:light-dark(#b9c8fb,#2c3f86);--gain:light-dark(#0a8a4f,#3fd28a);--strip:#1240e0}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.num{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em}
+.band{padding-block:clamp(24px,3.5vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.strip{background:var(--strip);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 32px)}
+.head{display:flex;gap:28px;align-items:center;justify-content:space-between;flex-wrap:wrap-reverse}
+.logo{background:#fff;border-radius:12px;padding:10px 14px;line-height:0;flex:none}
+.logo img{width:clamp(110px,14vw,150px);height:auto}
+.strip h1{font-size:clamp(30px,4.4vw,48px);line-height:1.05;margin:0 0 10px;font-weight:600;max-width:20ch}
+.strip p{margin:0;max-width:62ch;color:#dfe6ff;font-size:17px}
+.calc{display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.calc{grid-template-columns:minmax(0,340px) minmax(0,1fr)}}
+.panel{background:var(--zone);border:1px solid var(--line);border-radius:10px;padding:20px}
+.field{margin-bottom:18px}
+.field:last-child{margin-bottom:0}
+.lab{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:600;font-size:15px;margin-bottom:6px}
+.lab output{font-family:"Space Grotesk",sans-serif;font-size:18px;color:var(--co);white-space:nowrap}
+.hint{font-size:13px;color:var(--mute);margin-top:4px}
+input[type=range]{width:100%;height:32px;accent-color:var(--co);cursor:pointer}
+.go{display:block;width:100%;min-height:48px;margin-top:14px;font:600 16px Inter,sans-serif;border:0;border-radius:8px;background:var(--co);color:#fff;cursor:pointer}
+.go:hover{filter:brightness(1.1)}
+.go:disabled{opacity:.6;cursor:wait}
+.pr{border-top:1px solid var(--line);padding-top:16px}
+input[type=number],input[type=text]{width:100%;font:16px Inter,sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.presets button{font:600 14px Inter,sans-serif;padding:8px 12px;min-height:40px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.presets button:hover{border-color:var(--co)}
+.presets button[aria-pressed=true]{background:var(--co);border-color:var(--co);color:#fff}
+.res{position:sticky;top:env(safe-area-inset-top,0px)}
+.big{font-size:clamp(44px,7vw,76px);line-height:1;font-weight:700;margin:4px 0 6px;color:var(--co)}
+.sub{color:var(--mute);margin:0 0 18px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:14px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding-block:14px;margin-bottom:16px}
+.figs div{font-size:14px;color:var(--mute)}
+.figs b{display:block;font-family:"Space Grotesk",sans-serif;font-size:24px;color:var(--ink);white-space:nowrap}
+.figs .g b{color:var(--gain)}
+.fig{position:relative;min-height:320px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Inter,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.key{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin-top:8px}
+.key i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.1;margin:0 0 6px;font-weight:600}
+.lede{color:var(--mute);margin:0 0 18px;max-width:64ch}
+.two{display:grid;gap:36px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:820px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.rows{display:grid;gap:10px}
+.row{display:grid;grid-template-columns:9.5em minmax(0,1fr) 5.5em;gap:12px;align-items:center;font-size:15px}
+.bar{height:26px;background:var(--co2);border-radius:4px}
+.row.on .bar{background:var(--co)}
+.row.on{font-weight:600}
+.row .v{font-family:"Space Grotesk",sans-serif;font-weight:600;white-space:nowrap;text-align:right}
+.callout{margin-top:16px;padding:14px 16px;border-left:3px solid var(--co);background:var(--zone);font-size:15px}
+.facts{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin-top:16px}
+.fact{border-top:2px solid var(--co);padding-top:10px}
+.fact b{display:block;font-family:"Space Grotesk",sans-serif;font-size:19px;margin-bottom:4px}
+.fact p{margin:0;font-size:15px;color:var(--mute)}
+.fine{font-size:13px;color:var(--mute);border-top:1px solid var(--line);padding-top:16px;margin-top:28px}
+.fine a{color:var(--co)}
+</style>
+</head>
+<body>
+
+
+<header class="band strip"><div class="wrap head"><div>
+<h1>Your 3% today can become real money at retirement</h1>
+<p>RetireReady NJ is New Jersey's retirement savings program, offered at Quantum through your paycheck. Move the sliders to see what your paycheck savings could grow to, and why starting now matters most.</p>
+</div><div class="logo"><img id="logo" alt="Quantum Fulfillment Services" src="data:image/jpeg;base64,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"></div></div></header>
+
+<main>
+<section class="band"><div class="wrap calc">
+<form class="panel" id="f" autocomplete="off">
+  <div class="field"><div class="lab"><label for="emp">Employee name</label></div>
+    <input type="text" id="emp" maxlength="60" placeholder="Shown on the printout"></div>
+  <div class="field"><div class="lab"><label for="age">Your age now</label><output id="ageO"></output></div>
+    <input type="range" id="age" min="18" max="66" value="30"></div>
+  <div class="field"><div class="lab"><label for="ret">Retire at age</label><output id="retO"></output></div>
+    <input type="range" id="ret" min="55" max="75" value="67"></div>
+  <div class="field"><div class="lab"><label for="pay">Yearly pay before taxes</label></div>
+    <input type="number" id="pay" min="0" step="1000" value="45000" inputmode="numeric">
+    <div class="hint" id="payH"></div></div>
+  <div class="field"><div class="lab"><label for="rate">Amount saved from each check</label><output id="rateO"></output></div>
+    <input type="range" id="rate" min="1" max="20" step="1" value="3">
+    <div class="presets" data-for="rate"><button type="button" data-v="3">3% default</button><button type="button" data-v="5">5%</button><button type="button" data-v="8">8%</button><button type="button" data-v="10">10%</button></div>
+    <div class="hint" id="capH"></div></div>
+  <div class="field"><div class="lab"><label for="gr">Yearly growth</label><output id="grO"></output></div>
+    <input type="range" id="gr" min="2" max="10" step="0.5" value="6">
+    <div class="presets" data-for="gr"><button type="button" data-v="4">Careful 4%</button><button type="button" data-v="6">Middle 6%</button><button type="button" data-v="8">Strong 8%</button></div></div>
+  <div class="field"><div class="lab"><label for="bal">Already saved</label></div>
+    <input type="number" id="bal" min="0" step="100" value="0" inputmode="numeric"></div>
+  <div class="field pr"><div class="lab"><label for="by">Prepared by</label></div>
+    <input type="text" id="by" maxlength="60" placeholder="Your name (optional)">
+    <button type="button" class="go" id="pdf">Save printable PDF</button>
+    <div class="hint" id="pdfH">A one-page summary with these numbers to print and hand to the employee.</div></div>
+</form>
+
+<div class="res">
+  <div style="font-weight:600"><span id="lead">At age</span> <span id="rAge"></span> you could have</div>
+  <div class="big num" id="total"></div>
+  <p class="sub" id="today"></p>
+  <div class="figs">
+    <div>You put in<b id="fIn"></b></div>
+    <div class="g">Growth added<b id="fGrow"></b></div>
+    <div>Each paycheck<b id="fChk"></b></div>
+    <div>Monthly income<b id="fMo"></b></div>
+  </div>
+  <div class="fig" id="chart"></div>
+  <div class="key"><span><i style="background:var(--co2)"></i>Money you put in</span><span><i style="background:var(--co)"></i>Growth on that money</span></div>
+</div>
+</div></section>
+
+<section class="band" style="background:var(--zone)"><div class="wrap two">
+  <div>
+    <h2 id="waitH"></h2>
+    <p class="lede">Same pay, same 3% or whatever you pick. The only change is when you start. Early dollars have more years to grow.</p>
+    <div class="rows" id="wait"></div>
+    <div class="callout" id="dollar"></div>
+  </div>
+  <div>
+    <h2 id="rateH"></h2>
+    <p class="lede">You are not locked at 3%. You can save more, less, or stop at any time.</p>
+    <div class="rows" id="rates"></div>
+    <div class="callout" id="rateNote"></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>How RetireReady NJ works</h2>
+  <p class="lede">The state runs the program. Quantum handles the paycheck deductions. Your account is yours.</p>
+  <div class="facts">
+    <div class="fact"><b>3% starts automatically</b><p>New employees are signed up at 3% of pay. You can opt out at any time.</p></div>
+    <div class="fact"><b>You can save more than 3%</b><p>Pick any percent or dollar amount, up to the yearly IRA limit: $7,500 in 2026, or $8,600 if you are 50 or older.</p></div>
+    <div class="fact"><b>Tax-free later</b><p>It is a Roth IRA. You save after taxes now, and qualified withdrawals in retirement are tax-free.</p></div>
+    <div class="fact"><b>It goes with you</b><p>The account stays yours if you change jobs. You can keep saving on your own.</p></div>
+    <div class="fact"><b>Your deposits stay reachable</b><p>You can take out what you put in without a penalty. Taking out growth early may bring taxes and a penalty.</p></div>
+    <div class="fact"><b>Yearly step-ups may come</b><p>A 2026 state law adds a 1% yearly increase, up to 10%. You can always turn it off. This page leaves it out.</p></div>
+  </div>
+  <p class="fine">For illustration only, not financial advice. Growth is not guaranteed and can be negative in some years. Figures assume pay stays the same, savings are made every month, and growth compounds monthly. "Today's dollars" assumes 2.5% yearly inflation. Monthly income uses the common 4% yearly withdrawal rule. Program details are from public sources as of December 2026; check <a href="https://www.nj.gov/treasury/securechoiceprogram/">RetireReady NJ</a> for current rules.</p>
+</div></section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const money=v=>'$'+Math.round(v).toLocaleString('en-US');
+const short=v=>v>=1e6?'$'+(v/1e6).toFixed(v>=1e7?0:1)+'M':v>=1e3?'$'+Math.round(v/1e3)+'K':'$'+Math.round(v);
+const limit=a=>a>=50?8600:7500;
+const INFL=0.025;
+
+function sim(age,ret,pay,rate,g,bal0){
+  let bal=bal0,put=0;const pts=[{age,bal,put}];
+  for(let a=age;a<ret;a++){
+    const m=Math.min(pay*rate,limit(a))/12;
+    for(let i=0;i<12;i++){bal=bal*(1+g/12)+m;put+=m}
+    pts.push({age:a+1,bal,put});
+  }
+  return pts;
+}
+
+function get(){
+  let age=+$('age').value,ret=+$('ret').value;
+  if(ret<=age){ret=age+1;$('ret').value=ret}
+  return {age,ret,pay:Math.max(0,+$('pay').value||0),rate:+$('rate').value/100,rp:+$('rate').value,g:+$('gr').value/100,bal:Math.max(0,+$('bal').value||0)};
+}
+
+let last=null;
+function draw(){
+  const s=$('chart'),p=last;if(!p)return;
+  const W=s.clientWidth,H=s.clientHeight,L=54,R=W<520?14:70,T=16,B=30;
+  const pts=p.pts,max=Math.max(...pts.map(d=>d.bal),1);
+  const step=[1,2,5,10,20,25,50,100,200,250,500,1000,2000,5000].map(k=>k*1000).find(k=>max/k<=5)||1e7;
+  const top=Math.ceil(max/step)*step;
+  const x=a=>L+(a-pts[0].age)/(pts.at(-1).age-pts[0].age||1)*(W-L-R);
+  const y=v=>T+(1-v/top)*(H-T-B);
+  const base=p.bal0;
+  const area=(f)=>pts.map((d,i)=>(i?'L':'M')+x(d.age).toFixed(1)+' '+y(f(d)).toFixed(1)).join('')+`L${x(pts.at(-1).age)} ${y(0)}L${x(pts[0].age)} ${y(0)}Z`;
+  let g='';
+  for(let v=0;v<=top;v+=step)g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end">${short(v)}</text>`;
+  const span=pts.at(-1).age-pts[0].age,ts=span>30?10:span>12?5:span>5?2:1;
+  for(const d of pts)if((d.age%ts===0)||d===pts[0]||d===pts.at(-1)){
+    if(d!==pts[0]&&d!==pts.at(-1)&&(Math.abs(d.age-pts[0].age)<ts/2||Math.abs(pts.at(-1).age-d.age)<ts/2))continue;
+    g+=`<text x="${x(d.age)}" y="${H-8}" text-anchor="middle">${d===pts[0]?'Age '+d.age:d.age}</text>`;
+  }
+  const e=pts.at(-1);
+  const lbl=W<520?'':`<text x="${x(e.age)+8}" y="${y(e.bal)+5}" style="font:600 15px 'Space Grotesk',sans-serif;fill:var(--co)">${short(e.bal)}</text><text x="${x(e.age)+8}" y="${Math.max(y(e.put+base)+5,y(e.bal)+24)}">${short(e.put+base)} in</text>`;
+  s.innerHTML=`<svg role="img" aria-label="Savings growth by age">${g}<path d="${area(d=>d.bal)}" fill="var(--co)"/><path d="${area(d=>d.put+base)}" fill="var(--co2)"/><line x1="${L}" x2="${W-R}" y1="${y(0)}" y2="${y(0)}" stroke="var(--mute)"/>${lbl}</svg>`;
+}
+const ro=new ResizeObserver(draw);ro.observe($('chart'));
+
+function rows(el,items,cur){
+  const mx=Math.max(...items.map(i=>i.v),1);
+  el.innerHTML=items.map(i=>`<div class="row${i.k===cur?' on':''}"><span>${i.l}</span><div class="bar" style="width:${Math.max(2,i.v/mx*100)}%"></div><span class="v">${money(i.v)}</span></div>`).join('');
+}
+
+function update(){
+  const p=get(),yrs=p.ret-p.age;
+  $('ageO').textContent=p.age;$('retO').textContent=p.ret;
+  $('rateO').textContent=p.rp+'%';$('grO').textContent=(p.g*100).toFixed(1).replace('.0','')+'%';
+  document.querySelectorAll('.presets').forEach(b=>b.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.v===+$(b.dataset.for).value)));
+  const yearly=p.pay*p.rate,capped=Math.min(yearly,limit(p.age));
+  $('payH').textContent=p.pay?`About ${money(p.pay/26)} every two weeks`:'Enter your yearly pay';
+  $('capH').textContent=yearly>limit(p.age)?`Capped at the ${money(limit(p.age))} yearly limit`:`${money(capped)} a year`;
+  const pts=sim(p.age,p.ret,p.pay,p.rate,p.g,p.bal),e=pts.at(-1);
+  last={pts,bal0:p.bal};
+  $('rAge').textContent=p.ret;
+  $('total').textContent=money(e.bal);
+  $('today').textContent=`About ${money(e.bal/Math.pow(1+INFL,yrs))} in today's dollars, after ${yrs} year${yrs===1?'':'s'} of saving.`;
+  $('fIn').textContent=money(e.put+p.bal);
+  $('fGrow').textContent=money(Math.max(0,e.bal-e.put-p.bal));
+  $('fChk').textContent=money(capped/26);
+  $('fMo').textContent=money(e.bal*0.04/12);
+  draw();
+
+  const waits=[0,5,10,15].filter(w=>p.age+w<p.ret).map(w=>({k:w,l:w?`Wait ${w} years`:`Start now`,v:sim(p.age+w,p.ret,p.pay,p.rate,p.g,p.bal).at(-1).bal}));
+  rows($('wait'),waits,0);
+  const lost=waits.length>2?waits[0].v-waits[2].v:0;
+  $('waitH').textContent=lost>0?`Waiting 10 years costs about ${money(lost)}`:'Starting now gives every dollar the most time';
+  const grow=Math.pow(1+p.g/12,12*yrs);
+  $('dollar').innerHTML=`Every <b>$100</b> you save at age ${p.age} could be worth about <b>${money(100*grow)}</b> at age ${p.ret}. That is the time value of money: growth earns its own growth.`;
+
+  const set=[...new Set([3,5,8,10,p.rp])].sort((a,b)=>a-b);
+  const rs=set.map(r=>({k:r,l:`Save ${r}%`+(r===3?' (default)':''),v:sim(p.age,p.ret,p.pay,r/100,p.g,p.bal).at(-1).bal}));
+  rows($('rates'),rs,p.rp);
+  const r3=rs.find(r=>r.k===3).v,r5=rs.find(r=>r.k===5).v;
+  $('rateH').textContent=`Going from 3% to 5% adds about ${money(r5-r3)}`;
+  const extra=Math.min(p.pay*0.02,limit(p.age))/26;
+  $('rateNote').innerHTML=`That 2% more is about <b>${money(extra)}</b> per paycheck today.`;
+  const nm=$('emp').value.trim();
+  $('lead').textContent=nm?nm+', at age':'At age';
+  cur={p,pts,yrs,capped,waits,rs,grow,lost,r3,r5,extra};
+}
+let cur=null;
+
+function makePdf(){
+  const d=new window.jspdf.jsPDF({unit:'pt',format:'letter'});
+  const C=[18,64,224],C2=[185,200,251],INK=[11,13,20],MU=[74,80,104],GR=[10,138,79],LN=[217,222,240];
+  const {p,pts,yrs,capped,waits,rs,grow,lost,r3,r5,extra}=cur,e=pts.at(-1);
+  const name=$('emp').value.trim(),by=$('by').value.trim();
+  const date=new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});
+  const wrap=(s,w,z)=>{d.setFont('helvetica','normal');d.setFontSize(z);return d.splitTextToSize(s,w)};
+  const txt=(s,x,y,o={})=>{d.setFont('helvetica',o.b?'bold':'normal');d.setFontSize(o.s||10);d.setTextColor(...(o.c||INK));d.text(Array.isArray(s)?s:String(s),x,y,o.r?{align:'right'}:undefined)};
+  d.setFillColor(...C);d.rect(0,0,612,92,'F');
+  txt('Your RetireReady NJ savings estimate',40,44,{b:1,s:22,c:[255,255,255]});
+  d.setFillColor(255,255,255);d.roundedRect(474,10,98,72,6,6,'F');d.addImage($('logo').src,'JPEG',481,15,84,63);
+  txt((name?'Prepared for '+name+' on ':'Prepared on ')+date+(by?'  |  Prepared by '+by:''),40,68,{s:11,c:[223,230,255]});
+  txt('Your numbers',40,124,{b:1,s:12});
+  [['Age now',p.age],['Retire at age',p.ret],['Yearly pay',money(p.pay)],['Saving rate',p.rp+'% of pay'],['Each paycheck',money(capped/26)+' (every 2 weeks)'],['Yearly growth used',(p.g*100).toFixed(1).replace('.0','')+'%'],['Already saved',money(p.bal)]]
+    .forEach(([l,v],i)=>{txt(l,40,146+i*17,{c:MU});txt(v,280,146+i*17,{b:1,r:1})});
+  txt('At age '+p.ret+' you could have',330,124,{s:11,c:MU});
+  txt(money(e.bal),330,162,{b:1,s:34,c:C});
+  txt(`About ${money(e.bal/Math.pow(1+INFL,yrs))} in today's dollars`,330,181,{s:10,c:MU});
+  [['You put in',money(e.put+p.bal),INK],['Growth added',money(Math.max(0,e.bal-e.put-p.bal)),GR],['Monthly income',money(e.bal*0.04/12),INK],['Years of saving',yrs,INK]]
+    .forEach(([l,v,c],i)=>{const x=330+(i%2)*130,y=210+Math.floor(i/2)*38;txt(l,x,y,{s:9,c:MU});txt(v,x,y+16,{b:1,s:15,c})});
+  txt('How your savings grow',40,300,{b:1,s:12});
+  const X0=82,X1=560,Y0=452,Y1=316,max=Math.max(e.bal,1);
+  const step=[1,2,5,10,20,25,50,100,200,250,500,1000,2000,5000].map(k=>k*1000).find(k=>max/k<=5)||1e7,top=Math.ceil(max/step)*step;
+  const X=a=>X0+(a-pts[0].age)/(e.age-pts[0].age||1)*(X1-X0),Y=v=>Y0-(v/top)*(Y0-Y1);
+  d.setDrawColor(...LN);d.setLineWidth(.5);
+  for(let v=0;v<=top;v+=step){d.line(X0,Y(v),X1,Y(v));txt(short(v),X0-6,Y(v)+3,{s:8,c:MU,r:1})}
+  const poly=(f,col)=>{const q=pts.map(t=>[X(t.age),Y(f(t))]).concat([[X1,Y0],[X0,Y0]]);d.setFillColor(...col);d.lines(q.slice(1).map((t,i)=>[t[0]-q[i][0],t[1]-q[i][1]]),q[0][0],q[0][1],[1,1],'F',true)};
+  poly(t=>t.bal,C);poly(t=>t.put+p.bal,C2);
+  const span=e.age-pts[0].age,ts=span>30?10:span>12?5:span>5?2:1;
+  pts.forEach(t=>{const end=t===pts[0]||t===e;if(end||(t.age%ts===0&&Math.abs(t.age-pts[0].age)>=ts/2&&Math.abs(e.age-t.age)>=ts/2))txt(t===pts[0]?'Age '+t.age:t.age,X(t.age),Y0+13,{s:8,c:MU,...(t===e?{r:1}:{})})});
+  d.setFillColor(...C2);d.rect(40,474,9,9,'F');txt('Money you put in',54,482,{s:9,c:MU});
+  d.setFillColor(...C);d.rect(150,474,9,9,'F');txt('Growth on that money',164,482,{s:9,c:MU});
+  const table=(x,title,items,on,note)=>{txt(title,x,516,{b:1,s:12});items.forEach((t,i)=>{const y=538+i*17,b=t.k===on;txt(t.l,x,y,{b,c:b?C:INK});txt(money(t.v),x+246,y,{b:1,r:1,c:b?C:INK})});
+    txt(wrap(note,246,9),x,538+items.length*17+8,{s:9,c:MU})};
+  table(40,'Start now or wait?',waits,0,`Every $100 saved at age ${p.age} could grow to about ${money(100*grow)} by age ${p.ret}.`+(lost>0?` Waiting 10 years costs about ${money(lost)}.`:''));
+  table(326,'Saving more than 3%',rs,p.rp,`Going from 3% to 5% is about ${money(extra)} more per paycheck and adds about ${money(r5-r3)}.`);
+  txt('About RetireReady NJ',40,672,{b:1,s:12});
+  ['3% of pay is the default. You can raise it, lower it or opt out at any time.','You can save up to $7,500 a year in 2026, or $8,600 if you are 50 or older.','It is a Roth IRA. Qualified withdrawals in retirement are tax-free.','The account is yours and goes with you if you change jobs.']
+    .forEach((s,i)=>txt(wrap('- '+s,256,9),40+(i%2)*286,690+Math.floor(i/2)*26,{s:9}));
+  txt(wrap('For illustration only, not financial advice. Growth is not guaranteed and can be negative. Assumes pay stays the same, monthly saving, monthly compounding, 2.5% inflation for today\'s dollars, and a 4% yearly withdrawal for monthly income. Program rules can change; see nj.gov/treasury/securechoiceprogram.',532,7.5),40,750,{s:7.5,c:MU});
+  return d.output('blob');
+}
+
+$('pdf').addEventListener('click',()=>{
+  const h=$('pdfH');
+  if(!window.jspdf){h.textContent='Still loading. Try again in a moment.';return}
+  try{
+    const nm=$('emp').value.trim().replace(/[^\w .-]/g,'').trim();
+    const blob=makePdf(),url=URL.createObjectURL(blob),a=document.createElement('a');
+    a.href=url;a.download=`RetireReady NJ estimate${nm?' - '+nm:''}.pdf`;document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),60000);
+    h.textContent='Saved to your downloads. Open the PDF and print it.';
+  }catch(err){h.textContent='Could not make the PDF. Please try another browser.'}
+});
+
+document.querySelectorAll('#f input').forEach(i=>i.addEventListener('input',update));
+document.querySelectorAll('.presets').forEach(b=>b.addEventListener('click',ev=>{const t=ev.target.closest('button');if(!t)return;$(b.dataset.for).value=t.dataset.v;update()}));
+$('f').addEventListener('submit',e=>e.preventDefault());
+update();
+}
+</script>
+
+</body>
+</html>
